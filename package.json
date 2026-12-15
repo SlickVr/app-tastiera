@@ -1,0 +1,11 @@
+{
+  "name": "app-tastiera",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web app (PWA) per imparare a suonare la tastiera via MIDI",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node test/player.test.mjs"
+  }
+}

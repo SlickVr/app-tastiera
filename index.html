@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#12141a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Tastiera</title>
+</head>
+<body>
+  <header id="bar">
+    <div class="group grow">
+      <select id="songSelect" aria-label="Brano"></select>
+      <button id="btnLoad" class="btn" title="Carica un file MIDI dal dispositivo">＋ Brano</button>
+      <input type="file" id="fileInput" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+    </div>
+    <div class="group">
+      <button id="btnRestart" class="btn icon" title="Ricomincia" aria-label="Ricomincia">⏮</button>
+      <button id="btnPlay" class="btn primary icon" title="Avvia / pausa (spazio)" aria-label="Avvia">▶</button>
+    </div>
+    <div class="group seg" id="modeSeg" role="group" aria-label="Modalità">
+      <button data-v="wait" title="Il brano si ferma finché non suoni le note giuste">Attesa</button>
+      <button data-v="flow" title="Il brano scorre a tempo">Scorrimento</button>
+    </div>
+    <div class="group seg" id="handSeg" role="group" aria-label="Mani">
+      <button data-v="left">Sinistra</button>
+      <button data-v="both">Entrambe</button>
+      <button data-v="right">Destra</button>
+    </div>
+    <label class="group speed">
+      <span>Velocità</span>
+      <input type="range" id="speed" min="25" max="150" step="5" value="100">
+      <output id="speedOut">100%</output>
+    </label>
+    <button id="btnSettings" class="btn icon" title="Impostazioni" aria-label="Impostazioni">⚙</button>
+  </header>
+
+  <input type="range" id="progress" min="0" max="1000" value="0" aria-label="Posizione nel brano">
+
+  <main id="stage">
+    <canvas id="canvas"></canvas>
+    <div id="midiStatus" class="pill"></div>
+    <div id="score" class="pill"></div>
+    <div id="banner" hidden></div>
+  </main>
+
+  <dialog id="settings">
+    <form method="dialog">
+      <h2>Impostazioni</h2>
+
+      <section>
+        <h3>Tastiera</h3>
+        <p id="midiDetail"></p>
+        <button type="button" id="btnMidiRetry" class="btn">Riprova collegamento</button>
+      </section>
+
+      <section>
+        <h3>Accompagnamento</h3>
+        <p class="hint">Le parti che non stai esercitando: da dove escono?</p>
+        <select id="outputSelect">
+          <option value="auto">Automatico (tastiera se collegata)</option>
+          <option value="midi">Suonato dalla tastiera</option>
+          <option value="synth">Suonato da questo dispositivo</option>
+          <option value="off">Spento</option>
+        </select>
+      </section>
+
+      <section>
+        <h3>Visualizzazione</h3>
+        <label class="check"><input type="checkbox" id="namesCheck"> Mostra i nomi delle note</label>
+      </section>
+
+      <section>
+        <h3>Parti del brano</h3>
+        <p class="hint">Assegna ogni parte a una mano, all'accompagnamento o escludila.</p>
+        <div id="partsList"></div>
+        <button type="button" id="btnDeleteSong" class="btn danger" hidden>Elimina questo brano</button>
+      </section>
+
+      <div class="actions"><button class="btn primary" value="close">Chiudi</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="results">
+    <form method="dialog">
+      <h2>Brano completato</h2>
+      <div id="resultsBody"></div>
+      <div class="actions">
+        <button class="btn" value="close">Chiudi</button>
+        <button class="btn primary" value="again" id="btnAgain">Riprova</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="rotate">Ruota il tablet in orizzontale</div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
