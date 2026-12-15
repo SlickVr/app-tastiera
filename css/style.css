@@ -57,6 +57,7 @@ select { flex: 1; min-width: 0; padding-right: 8px; }
 .btn:active, .seg button:active { filter: brightness(1.25); }
 .btn.icon { width: 48px; padding: 0; font-size: 18px; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #06101f; font-weight: 700; }
+.btn.on { border-color: var(--accent); color: var(--accent); }
 .btn.danger { border-color: var(--danger); color: var(--danger); background: transparent; }
 
 .seg { gap: 0; }

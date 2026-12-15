@@ -173,8 +173,36 @@ $('fileInput').addEventListener('change', async (e) => {
   }
 });
 
+// ---- Schermo intero ------------------------------------------------------------
+// Il manifest chiede già "fullscreen" all'app installata; questo copre anche l'apertura da
+// una scheda di Chrome. Il browser lo concede solo in risposta a un tocco dell'utente.
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const inFullscreen = () => !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches;
+async function enterFullscreen() {
+  if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    // Su Android il blocco dell'orientamento funziona solo a schermo intero.
+    if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {});
+  } catch { /* rifiutato dal browser: si resta come si è */ }
+}
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else enterFullscreen();
+}
+const paintFullscreen = () => {
+  const on = !!document.fullscreenElement;
+  $('btnFullscreen').title = on ? 'Esci dallo schermo intero' : 'Schermo intero';
+  $('btnFullscreen').setAttribute('aria-label', $('btnFullscreen').title);
+  $('btnFullscreen').classList.toggle('on', on);
+};
+$('btnFullscreen').addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', paintFullscreen);
+if (!document.documentElement.requestFullscreen) $('btnFullscreen').hidden = true;
+
 // ---- Comandi ---------------------------------------------------------------------
 function togglePlay() {
+  if (isTouch && !player.playing && !inFullscreen()) enterFullscreen();
   synth.ensure(); // l'audio va sbloccato da un gesto dell'utente
   if (player.playing) { player.pause(); releaseWakeLock(); }
   else { player.play(); requestWakeLock(); }
