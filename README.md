@@ -22,7 +22,11 @@ Senza tastiera si può provare con i tasti a schermo o con la tastiera del PC:
 - Mano destra / sinistra / entrambe: la mano non esercitata la suona l'app
 - Velocità 25–150%, barra per spostarsi nel brano
 - Accompagnamento inviato alla tastiera via MIDI (canale 2) o suonato dal dispositivo
-- Caricamento di file `.mid`, salvati sul dispositivo; assegnazione delle parti alle mani
+- Caricamento di file `.mid`, salvati sul dispositivo (IndexedDB, memoria persistente richiesta
+  a Chrome); assegnazione delle parti alle mani
+- Backup: esporta/importa tutti i brani caricati (con le mani assegnate) in un file `.json`,
+  per conservarli o spostarli su un altro dispositivo; i doppioni non vengono reimportati
+- Schermo intero al primo ▶ su tablet, pulsante ⛶, orientamento orizzontale bloccato
 - Note fuori dall'estensione della PSR-E383 spostate di ottava
 - Funziona offline dopo la prima apertura; schermo sempre acceso durante l'esercizio
 
@@ -62,7 +66,8 @@ viene rifatta da zero.
 | `js/song.js` | Modello di brano, estensione tastiera, brani inclusi (pubblico dominio) |
 | `js/midi-io.js` | Web MIDI: input dalla tastiera, output dell'accompagnamento |
 | `js/synth.js` | Suono di riserva generato dal dispositivo |
-| `js/storage.js` | Brani dell'utente in IndexedDB |
+| `js/storage.js` | Brani dell'utente in IndexedDB, richiesta di memoria persistente |
+| `js/backup.js` | Formato del file di backup (esporta/importa) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA (offline, installazione) |
 | `server.cjs` | Server statico per lo sviluppo |
 

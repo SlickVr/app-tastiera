@@ -29,5 +29,18 @@ export const listSongs = () =>
   run('readonly', (s) => s.getAll()).then((all) =>
     all.map(({ id, title, added }) => ({ id, title, added })).sort((a, b) => a.title.localeCompare(b.title)));
 export const getSong = (id) => run('readonly', (s) => s.get(id));
+export const getAllSongs = () => run('readonly', (s) => s.getAll());
 export const putSong = (rec) => run('readwrite', (s) => s.put(rec));
 export const deleteSong = (id) => run('readwrite', (s) => s.delete(id));
+
+// Chiede al browser di non cancellare questi dati quando il dispositivo è a corto di spazio.
+// Restituisce true (garantita), false (non concessa) o null (non supportata).
+export async function requestPersistence() {
+  if (!navigator.storage || !navigator.storage.persist) return null;
+  try {
+    if (await navigator.storage.persisted()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return false;
+  }
+}

@@ -123,4 +123,26 @@ const run = (pl, secs) => { for (let t = 0; t < secs; t += 1 / 60) pl.update(1 /
   console.log('ok  parser MIDI');
 }
 
+// 6. Backup: andata e ritorno senza perdere byte, ruoli conservati, file estranei rifiutati.
+{
+  const { buildBackup, parseBackup, backupFileName } = await import('../js/backup.js');
+  const big = new Uint8Array(100000);
+  for (let i = 0; i < big.length; i++) big[i] = (i * 31 + 7) & 255; // tutti i valori di byte, oltre un blocco
+  const songs = [
+    { id: 'user:1', title: 'Prova è più', added: 123, data: big.buffer },
+    { id: 'user:2', title: 'Vuoto', added: 456, data: new Uint8Array([0x4d, 0x54]).buffer },
+  ];
+  const json = JSON.stringify(buildBackup(songs, { 'user:1': ['right', 'acc'] }, new Date('2026-12-15T10:00:00Z')));
+  const back = parseBackup(json);
+  assert.equal(back.length, 2);
+  assert.equal(back[0].title, 'Prova è più');
+  assert.deepEqual(new Uint8Array(back[0].data), big);
+  assert.deepEqual(back[0].roles, ['right', 'acc']);
+  assert.equal(back[1].roles, null);
+  assert.throws(() => parseBackup('{"altro": true}'), /non è un backup di questa app/);
+  assert.throws(() => parseBackup('non json'), /non è un backup valido/);
+  assert.equal(backupFileName(new Date('2026-12-15T10:00:00Z')), 'brani-tastiera-2026-12-15.json');
+  console.log('ok  backup');
+}
+
 console.log('Tutti i test superati');

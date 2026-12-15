@@ -75,6 +75,17 @@
       </section>
 
       <section>
+        <h3>I tuoi brani</h3>
+        <p id="libraryInfo" class="hint"></p>
+        <div class="row">
+          <button type="button" id="btnExport" class="btn">Esporta backup</button>
+          <button type="button" id="btnImport" class="btn">Importa backup</button>
+        </div>
+        <p id="libraryMsg" class="msg" hidden></p>
+        <input type="file" id="importInput" accept=".json,application/json" hidden>
+      </section>
+
+      <section>
         <h3>Parti del brano</h3>
         <p class="hint">Assegna ogni parte a una mano, all'accompagnamento o escludila.</p>
         <div id="partsList"></div>

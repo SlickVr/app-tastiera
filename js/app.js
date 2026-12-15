@@ -5,6 +5,7 @@ import { Renderer, noteName } from './renderer.js';
 import { MidiIO } from './midi-io.js';
 import { Synth } from './synth.js';
 import * as store from './storage.js';
+import { buildBackup, parseBackup, backupFileName } from './backup.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -166,6 +167,7 @@ $('fileInput').addEventListener('change', async (e) => {
     songFromMidi(parseMidi(data), title, 'check'); // verifica prima di salvare
     const id = `user:${Date.now()}`;
     await store.putSong({ id, title, data, added: Date.now() });
+    persistence = await store.requestPersistence();
     await refreshSongList(id);
     await loadSong(id);
   } catch (err) {
@@ -251,7 +253,12 @@ progress.addEventListener('input', () => {
 progress.addEventListener('change', () => { dragging = false; });
 
 // ---- Impostazioni ----------------------------------------------------------------
-$('btnSettings').addEventListener('click', () => { renderParts(); $('settings').showModal(); });
+$('btnSettings').addEventListener('click', () => {
+  renderParts();
+  libraryMsg('');
+  renderLibrary();
+  $('settings').showModal();
+});
 $('outputSelect').value = settings.output;
 $('outputSelect').addEventListener('change', (e) => {
   player.stopAuto();
@@ -297,6 +304,80 @@ $('btnDeleteSong').addEventListener('click', async () => {
   $('settings').close();
   await refreshSongList(BUILTIN_SONGS[0].id);
   await loadSong(BUILTIN_SONGS[0].id);
+});
+
+// ---- Backup dei brani ----------------------------------------------------------
+let persistence = null; // true / false / null (non supportata)
+
+async function renderLibrary() {
+  const songs = await store.listSongs().catch(() => []);
+  const count = songs.length === 1 ? '1 brano caricato' : `${songs.length} brani caricati`;
+  const safe = {
+    true: 'Memoria protetta: Chrome non cancella i brani per liberare spazio.',
+    false: 'Memoria non protetta: Chrome potrebbe cancellare i brani se il dispositivo resta senza spazio. Tieni un backup.',
+    null: 'Questo browser non garantisce la conservazione dei brani. Tieni un backup.',
+  }[String(persistence)];
+  $('libraryInfo').textContent = `${count} su questo dispositivo. ${safe}`;
+  $('btnExport').disabled = songs.length === 0;
+}
+
+function libraryMsg(text, isError = false) {
+  const el = $('libraryMsg');
+  el.textContent = text;
+  el.classList.toggle('error', isError);
+  el.hidden = !text;
+}
+
+$('btnExport').addEventListener('click', async () => {
+  try {
+    const songs = await store.getAllSongs();
+    if (!songs.length) return libraryMsg('Non ci sono brani da esportare.');
+    const roles = {};
+    for (const s of songs) {
+      const r = localStorage.getItem(rolesKey(s.id));
+      if (r) roles[s.id] = JSON.parse(r);
+    }
+    const blob = new Blob([JSON.stringify(buildBackup(songs, roles))], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = backupFileName();
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    libraryMsg(`Backup di ${songs.length} ${songs.length === 1 ? 'brano' : 'brani'} salvato in Download come ${a.download}.`);
+  } catch (err) {
+    libraryMsg(`Esportazione non riuscita: ${err.message}`, true);
+  }
+});
+
+$('btnImport').addEventListener('click', () => $('importInput').click());
+$('importInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const incoming = parseBackup(await file.text());
+    const existing = new Set((await store.listSongs()).map((s) => s.id));
+    let added = 0, skipped = 0, invalid = 0;
+    for (const s of incoming) {
+      if (existing.has(s.id)) { skipped++; continue; }
+      try { songFromMidi(parseMidi(s.data), s.title, s.id); } catch { invalid++; continue; }
+      await store.putSong({ id: s.id, title: s.title, added: s.added, data: s.data });
+      if (s.roles) localStorage.setItem(rolesKey(s.id), JSON.stringify(s.roles));
+      added++;
+    }
+    persistence = await store.requestPersistence();
+    await refreshSongList(song ? song.id : BUILTIN_SONGS[0].id);
+    await renderLibrary();
+    const parts = [added === 0 ? 'Nessun brano nuovo' : added === 1 ? 'Importato 1 brano' : `Importati ${added} brani`];
+    if (skipped) parts.push(skipped === 1 ? '1 era già presente' : `${skipped} erano già presenti`);
+    if (invalid) parts.push(invalid === 1 ? '1 non leggibile' : `${invalid} non leggibili`);
+    libraryMsg(`${parts.join(', ')}.`);
+  } catch (err) {
+    libraryMsg(`Importazione non riuscita: ${err.message}.`, true);
+  }
 });
 
 function updateMidiStatus() {
@@ -391,6 +472,7 @@ new ResizeObserver(() => renderer.resize()).observe($('stage'));
   await loadSong($('songSelect').value);
   updateMidiStatus();
   midi.init();
+  store.requestPersistence().then((p) => { persistence = p; });
   requestAnimationFrame(frame);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
