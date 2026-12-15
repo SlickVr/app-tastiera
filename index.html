@@ -14,7 +14,7 @@
   <header id="bar">
     <div class="group grow">
       <select id="songSelect" aria-label="Brano"></select>
-      <button id="btnLoad" class="btn" title="Carica un file MIDI dal dispositivo">＋ Brano</button>
+      <button id="btnLoad" class="btn" title="Aggiungi un brano MIDI">＋ Brano</button>
       <input type="file" id="fileInput" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
     </div>
     <div class="group">
@@ -93,6 +93,38 @@
       </section>
 
       <div class="actions"><button class="btn primary" value="close">Chiudi</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="addSong">
+    <form method="dialog">
+      <h2>Aggiungi brano</h2>
+      <p>Scegli un file MIDI (<code>.mid</code>) già scaricato sul dispositivo: di solito è nella cartella Download.</p>
+      <button type="button" id="btnPickFile" class="btn primary wide">Scegli file .mid</button>
+
+      <h3>Dove trovare brani</h3>
+      <p class="hint">I link si aprono nel browser: scarica il file MIDI, poi torna qui e premi <b>Scegli file .mid</b>.</p>
+      <ul class="links">
+        <li>
+          <a href="https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Piano" target="_blank" rel="noopener">Mutopia Project</a>
+          <span>Musica classica per pianoforte di pubblico dominio, gratuita, con un file MIDI per ogni brano. Molti pezzi facili (Bach, Clementi, Czerny).</span>
+        </li>
+        <li>
+          <a href="https://www.kunstderfuge.com/" target="_blank" rel="noopener">Kunst der Fuge</a>
+          <span>Grande archivio di MIDI di musica classica, ordinati per compositore. Gratuito con un limite di download al giorno.</span>
+        </li>
+        <li>
+          <a href="https://imslp.org/wiki/Category:For_piano" target="_blank" rel="noopener">IMSLP</a>
+          <span>La biblioteca più grande di musica classica di pubblico dominio. Soprattutto spartiti PDF; per alcuni brani c'è anche il MIDI.</span>
+        </li>
+        <li>
+          <a href="https://musescore.com/hub/piano" target="_blank" rel="noopener">MuseScore</a>
+          <span>Arrangiamenti degli utenti, anche di canzoni e colonne sonore, spesso in versione facile. Serve un account; per molti brani anche l'abbonamento.</span>
+        </li>
+      </ul>
+      <p class="hint">Consiglio: scegli file con mano destra e sinistra su tracce separate. Se le mani sono su una traccia sola, l'app le divide al Do centrale.</p>
+
+      <div class="actions"><button class="btn" value="close">Chiudi</button></div>
     </form>
   </dialog>
 

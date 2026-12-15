@@ -1,7 +1,7 @@
 // Service worker: rende l'app utilizzabile offline una volta aperta.
 // Strategia "prima la rete": se c'è connessione si prende sempre la versione aggiornata,
 // altrimenti si usa la copia in cache. Cambiare VERSION a ogni rilascio.
-const VERSION = 'tastiera-0.1.2';
+const VERSION = 'tastiera-0.1.3';
 const ASSETS = [
   './',
   'index.html',

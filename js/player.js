@@ -1,3 +1,5 @@
+import { handForPitch } from './song.js';
+
 // Motore di esercizio: avanza il tempo del brano, gestisce la modalità attesa e
 // quella a scorrimento, valuta le note suonate e fa suonare le parti non esercitate.
 
@@ -45,7 +47,8 @@ export class Player {
       const role = this.roles[i] || 'acc';
       if (role === 'off') return;
       for (const n of part.notes) {
-        notes.push({ ...n, role, practice: practiced.includes(role), state: 'pending' });
+        const r = role === 'split' ? handForPitch(n.pitch) : role;
+        notes.push({ ...n, role: r, practice: practiced.includes(r), state: 'pending' });
       }
     });
     notes.sort((a, b) => a.start - b.start || a.pitch - b.pitch);

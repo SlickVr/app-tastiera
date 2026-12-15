@@ -12,9 +12,27 @@ export const KEY_HIGH = 96;
 export const ROLE_LABELS = {
   right: 'Mano destra',
   left: 'Mano sinistra',
+  split: 'Dividi a Do centrale',
   acc: 'Accompagnamento',
   off: 'Esclusa',
 };
+
+// Ruolo 'split': una parte con entrambe le mani viene divisa al Do centrale (Do4, MIDI 60):
+// sotto alla mano sinistra, da lì in su alla destra. Approssimato ma utile per i brani semplici.
+export const SPLIT_POINT = 60;
+export const handForPitch = (pitch) => (pitch < SPLIT_POINT ? 'left' : 'right');
+
+// Una parte "sembra a due mani" se ha una quota consistente di note sia sotto sia sopra il
+// Do centrale e note suonate insieme (accordi o mani sovrapposte).
+function looksTwoHanded(part) {
+  const ns = part.notes;
+  if (ns.length < 8) return false;
+  const low = ns.filter((n) => n.pitch < SPLIT_POINT).length / ns.length;
+  if (low < 0.15 || low > 0.85) return false;
+  let overlaps = 0;
+  for (let i = 1; i < ns.length; i++) if (ns[i].start < ns[i - 1].end - 0.02) overlaps++;
+  return overlaps / ns.length > 0.1;
+}
 
 // Porta nell'estensione della tastiera le note che ne escono, di ottava in ottava;
 // fa partire il brano dalla prima nota e calcola la durata.
@@ -79,7 +97,10 @@ export function defaultRoles(song) {
     .filter((c) => !song.parts[c.i].drums && c.count > 0)
     .sort((a, b) => b.count - a.count)
     .slice(0, 2);
-  if (candidates.length === 1) roles[candidates[0].i] = 'right';
+  if (candidates.length === 1) {
+    const i = candidates[0].i;
+    roles[i] = looksTwoHanded(song.parts[i]) ? 'split' : 'right';
+  }
   if (candidates.length === 2) {
     const [hiPart, loPart] = candidates[0].avg >= candidates[1].avg ? candidates : [candidates[1], candidates[0]];
     roles[hiPart.i] = 'right';

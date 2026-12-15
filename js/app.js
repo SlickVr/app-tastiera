@@ -156,7 +156,8 @@ async function loadSong(id) {
 }
 
 $('songSelect').addEventListener('change', (e) => loadSong(e.target.value));
-$('btnLoad').addEventListener('click', () => $('fileInput').click());
+$('btnLoad').addEventListener('click', () => $('addSong').showModal());
+$('btnPickFile').addEventListener('click', () => { $('addSong').close(); $('fileInput').click(); });
 $('fileInput').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   e.target.value = '';

@@ -24,6 +24,11 @@ Senza tastiera si può provare con i tasti a schermo o con la tastiera del PC:
 - Accompagnamento inviato alla tastiera via MIDI (canale 2) o suonato dal dispositivo
 - Caricamento di file `.mid`, salvati sul dispositivo (IndexedDB, memoria persistente richiesta
   a Chrome); assegnazione delle parti alle mani
+- Brani a traccia unica con entrambe le mani: ruolo "Dividi a Do centrale" (sotto Do4 sinistra,
+  da Do4 in su destra), proposto in automatico se la traccia ha accordi e note da entrambi i lati
+- Finestra "Aggiungi brano" con i link agli archivi di MIDI (Mutopia, Kunst der Fuge, IMSLP,
+  MuseScore). piano-midi.de escluso: a dicembre 2026 non era raggiungibile (certificato HTTPS
+  non valido, HTTP in errore)
 - Backup: esporta/importa tutti i brani caricati (con le mani assegnate) in un file `.json`,
   per conservarli o spostarli su un altro dispositivo; i doppioni non vengono reimportati
 - Schermo intero al primo ▶ su tablet, pulsante ⛶, orientamento orizzontale bloccato
@@ -77,6 +82,6 @@ A ogni rilascio: aggiornare `version` in `package.json` e `VERSION` in `sw.js`.
 
 - Spartito sincronizzato (MusicXML, es. OpenSheetMusicDisplay)
 - Loop di una sezione (da battuta a battuta)
-- Dividere a Do centrale un brano a traccia unica con entrambe le mani
+- Punto di divisione delle mani regolabile (oggi fisso a Do4)
 - Statistiche e storico dei progressi per brano
 - Pedale sustain (CC64) e valutazione della dinamica

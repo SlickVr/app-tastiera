@@ -123,6 +123,41 @@ const run = (pl, secs) => { for (let t = 0; t < secs; t += 1 / 60) pl.update(1 /
   console.log('ok  parser MIDI');
 }
 
+// 7. Divisione a Do centrale: una sola traccia con entrambe le mani.
+{
+  const { songFromMidi: fromMidi, defaultRoles: roles0 } = await import('../js/song.js');
+  // Finto MIDI già analizzato: accordi di basso (sotto Do4) insieme alla melodia (da Do4 in su).
+  const notes = [];
+  for (let b = 0; b < 8; b++) {
+    const t = b * 480;
+    notes.push({ ch: 0, pitch: 48, startTick: t, endTick: t + 470, vel: 80 });
+    notes.push({ ch: 0, pitch: 55, startTick: t, endTick: t + 470, vel: 80 });
+    notes.push({ ch: 0, pitch: 60 + (b % 5), startTick: t, endTick: t + 470, vel: 90 });
+  }
+  const fake = { tracks: [{ name: 'Piano', notes }], tickToSec: (t) => t / 960 };
+  const song = fromMidi(fake, 'una traccia', 'x');
+  const r = roles0(song);
+  assert.deepEqual(r, ['split'], 'traccia unica a due mani: divisa');
+
+  const pl = mk();
+  pl.hands = 'left';
+  pl.load(song, r);
+  assert.ok(pl.practice.every((n) => n.pitch < 60 && n.role === 'left'), 'sinistra: solo note sotto Do4');
+  assert.ok(pl.auto.every((n) => n.pitch >= 60 && n.role === 'right'), 'la destra la suona l\'app');
+  pl.setHands('right');
+  assert.ok(pl.practice.every((n) => n.pitch >= 60), 'destra: da Do4 in su');
+  pl.setHands('both');
+  assert.equal(pl.practice.length, 24);
+  assert.equal(pl.groups[0].notes.length, 3, 'accordo a due mani nello stesso gruppo');
+
+  // Una melodia a nota singola resta tutta alla mano destra, anche se scende sotto Do4.
+  const melody = [];
+  for (let b = 0; b < 12; b++) melody.push({ ch: 0, pitch: b % 2 ? 57 : 64, startTick: b * 480, endTick: b * 480 + 400, vel: 90 });
+  const song2 = fromMidi({ tracks: [{ name: 'Melodia', notes: melody }], tickToSec: (t) => t / 960 }, 'melodia', 'y');
+  assert.deepEqual(roles0(song2), ['right'], 'melodia singola: non divisa');
+  console.log('ok  divisione a Do centrale');
+}
+
 // 6. Backup: andata e ritorno senza perdere byte, ruoli conservati, file estranei rifiutati.
 {
   const { buildBackup, parseBackup, backupFileName } = await import('../js/backup.js');
