@@ -89,6 +89,30 @@ const run = (pl, secs) => { for (let t = 0; t < secs; t += 1 / 60) pl.update(1 /
   console.log('ok  velocità');
 }
 
+// 4b. Ascolto: il brano scorre tutto senza fermarsi e senza note da esercitarsi.
+{
+  const song = buildBuiltin('builtin:ode');
+  const pl = mk();
+  pl.load(song, defaultRoles(song));
+  pl.setMode('listen');
+  assert.equal(pl.practice.length, 0, 'nessuna nota da esercitarsi');
+  assert.equal(pl.auto.length, pl.notes.length, 'tutte le note sono accompagnamento');
+  assert.equal(pl.groups.length, 0, 'nessun gruppo in attesa');
+  pl.play();
+  let everWaiting = false;
+  for (let guard = 0; guard < 2000 && !pl.ended; guard++) {
+    run(pl, 0.2);
+    if (pl.waiting) everWaiting = true;
+  }
+  assert.equal(everWaiting, false, 'non si ferma mai');
+  assert.equal(pl.ended, true, 'il brano termina da solo');
+  assert.ok(log.some(([k, p]) => k === 'on' && p === 64), 'le note vengono suonate');
+  // tornando ad una modalità di esercizio le note riappaiono
+  pl.setMode('wait');
+  assert.ok(pl.practice.length > 0, 'le note da esercitare tornano');
+  console.log('ok  ascolto');
+}
+
 // 5. Parser MIDI: file con due tracce, cambio di tempo, running status, note fuori estensione.
 {
   const vlq = (n) => { const out = [n & 0x7f]; while ((n >>= 7)) out.unshift((n & 0x7f) | 0x80); return out; };

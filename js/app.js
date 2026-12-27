@@ -399,6 +399,7 @@ function updateMidiStatus() {
 function showResults(s) {
   releaseWakeLock();
   updatePlayButton();
+  if (player.mode === 'listen') return; // in ascolto non c'è un punteggio da mostrare
   $('resultsBody').innerHTML = `
     <div class="result-big">${s.accuracy}%</div>
     <div class="result-row">
@@ -453,6 +454,7 @@ function updateUi() {
   if (!dragging && player.duration > 0) {
     progress.value = Math.round(((player.time - LEAD_IN) / (player.duration - LEAD_IN)) * 1000);
   }
+  $('score').hidden = player.mode === 'listen';
   $('score').innerHTML = `<span class="ok">✓ ${player.hits}</span>&nbsp;&nbsp;<span class="ko">✗ ${player.wrong + player.misses}</span>`;
   let text = flashText;
   if (!text && player.playing && player.mode === 'wait' && player.waiting) {

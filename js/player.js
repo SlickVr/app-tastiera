@@ -36,11 +36,16 @@ export class Player {
 
   setRoles(roles) { this.roles = roles; this.build(); }
   setHands(hands) { this.hands = hands; this.build(); }
-  setMode(mode) { this.mode = mode; this.seek(this.time); }
+  setMode(mode) {
+    // In modalità ascolto tutte le note diventano accompagnamento: serve ricostruire.
+    if (mode === 'listen' || this.mode === 'listen') { this.mode = mode; this.build(); }
+    else { this.mode = mode; this.seek(this.time); }
+  }
   setSpeed(speed) { this.speed = speed; }
 
   build() {
     if (!this.song) return;
+    const listening = this.mode === 'listen';
     const practiced = this.hands === 'both' ? ['right', 'left'] : [this.hands];
     const notes = [];
     this.song.parts.forEach((part, i) => {
@@ -48,7 +53,7 @@ export class Player {
       if (role === 'off') return;
       for (const n of part.notes) {
         const r = role === 'split' ? handForPitch(n.pitch) : role;
-        notes.push({ ...n, role: r, practice: practiced.includes(r), state: 'pending' });
+        notes.push({ ...n, role: r, practice: !listening && practiced.includes(r), state: 'pending' });
       }
     });
     notes.sort((a, b) => a.start - b.start || a.pitch - b.pitch);
