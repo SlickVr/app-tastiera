@@ -136,7 +136,7 @@ export class Player {
 
   // Valuta una nota suonata. Restituisce 'ok', 'wrong' o 'free' (non valutata).
   noteOn(pitch) {
-    if (!this.playing) return 'free';
+    if (!this.playing || this.mode === 'listen') return 'free'; // in ascolto si può suonare sopra senza errori
     if (this.mode === 'wait') {
       const g = this.groups[this.gi];
       if (!g) return 'free';
@@ -165,7 +165,10 @@ export class Player {
   // Note da suonare adesso: Map pitch -> ruolo (per colorare i tasti).
   expected() {
     const m = new Map();
-    if (this.mode === 'wait') {
+    if (this.mode === 'listen') {
+      // In ascolto: le note che stanno suonando, con il colore della loro mano.
+      for (const n of this.active) m.set(n.pitch, n.role);
+    } else if (this.mode === 'wait') {
       const g = this.groups[this.gi];
       if (g && (g.time - this.time) / this.speed <= 0.6) {
         for (const n of g.notes) if (n.state !== 'hit') m.set(n.pitch, n.role);

@@ -5,7 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.PORT) || 8080;
+const BASE_PORT = Number(process.env.PORT) || 8080;
 const ROOT = __dirname;
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -19,7 +19,7 @@ const TYPES = {
   '.midi': 'audio/midi',
 };
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.normalize(path.join(ROOT, rel));
@@ -34,4 +34,22 @@ http.createServer((req, res) => {
     });
     res.end(data);
   });
-}).listen(PORT, '127.0.0.1', () => console.log(`App tastiera su http://localhost:${PORT}`));
+});
+
+// Se la porta è occupata da un altro programma, prova le successive invece di uscire.
+function listen(port, triesLeft) {
+  const onListening = () => console.log(`App tastiera su http://localhost:${port}`);
+  server.once('error', (err) => {
+    server.off('listening', onListening); // altrimenti stamperebbe anche l'indirizzo sbagliato
+    if (err.code === 'EADDRINUSE' && triesLeft > 0) {
+      console.log(`Porta ${port} occupata: provo la ${port + 1}...`);
+      listen(port + 1, triesLeft - 1);
+    } else {
+      console.error(`Impossibile avviare il server: ${err.message}`);
+      process.exit(1);
+    }
+  });
+  server.once('listening', onListening);
+  server.listen(port, '127.0.0.1');
+}
+listen(BASE_PORT, 10);

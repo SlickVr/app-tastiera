@@ -19,6 +19,7 @@ Senza tastiera si può provare con i tasti a schermo o con la tastiera del PC:
 - Note che scendono sulla tastiera di 61 tasti, colorate per mano (destra blu, sinistra arancio)
 - **Attesa**: il brano si ferma finché non suoni le note giuste (accordi compresi)
 - **Scorrimento**: il brano va a tempo; note giuste, mancate e tasti sbagliati
+- **Ascolto**: l'app suona tutto il brano, con i colori delle mani; niente punteggio
 - Mano destra / sinistra / entrambe: la mano non esercitata la suona l'app
 - Velocità 25–150%, barra per spostarsi nel brano
 - Accompagnamento inviato alla tastiera via MIDI (canale 2) o suonato dal dispositivo

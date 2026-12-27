@@ -69,7 +69,7 @@ export class Renderer {
     return null;
   }
 
-  draw({ time, notes, held, expected, autoActive, names }) {
+  draw({ time, notes, held, expected, autoActive, names, listening }) {
     const { ctx, w, kbY } = this;
     const pps = kbY / LOOKAHEAD;
 
@@ -95,8 +95,9 @@ export class Renderer {
       const yBot = kbY - (n.start - time) * pps;
       const yTop = kbY - (n.end - time) * pps;
       const x = k.x + 1.5, nw = k.w - 3;
+      const shown = n.practice || (listening && n.role !== 'acc'); // in ascolto si vedono entrambe le mani
       let color;
-      if (!n.practice) color = COLORS.acc;
+      if (!shown) color = COLORS.acc;
       else if (n.state === 'hit') color = COLORS.hit;
       else if (n.state === 'missed') color = COLORS.missed;
       else color = COLORS[n.role] || COLORS.right;
@@ -104,7 +105,7 @@ export class Renderer {
       ctx.fillStyle = color;
       roundRect(ctx, x, yTop, nw, Math.max(4, yBot - yTop), Math.min(6, nw / 3));
       ctx.fill();
-      if (names && n.practice && yBot - yTop > 22 && nw > 14 && yBot > 0) {
+      if (names && shown && yBot - yTop > 22 && nw > 14 && yBot > 0) {
         ctx.fillStyle = 'rgba(0,0,0,0.65)';
         ctx.fillText(noteName(n.pitch).replace('#', '♯'), x + nw / 2, Math.min(yBot, kbY) - 4);
       }

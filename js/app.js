@@ -24,7 +24,13 @@ const midi = new MidiIO();
 const renderer = new Renderer($('canvas'));
 const held = new Map(); // nota -> 'ok' | 'wrong' | 'free'
 
-const outputMode = () => (settings.output === 'auto' ? (midi.hasOutput() ? 'midi' : 'synth') : settings.output);
+const outputMode = () => {
+  const auto = midi.hasOutput() ? 'midi' : 'synth';
+  if (settings.output === 'auto') return auto;
+  // In ascolto il brano deve sentirsi anche con l'accompagnamento spento o la tastiera scollegata.
+  if (player.mode === 'listen' && settings.output !== 'synth') return auto;
+  return settings.output;
+};
 
 const player = new Player({
   autoOn: (p, vel) => {
@@ -231,7 +237,10 @@ function setupSeg(id, key, apply) {
   });
   paint();
 }
-setupSeg('modeSeg', 'mode', (v) => player.setMode(v));
+// In ascolto suonano sempre entrambe le mani: la scelta della mano non ha effetto.
+const paintHands = () => $('handSeg').querySelectorAll('button').forEach((b) => { b.disabled = player.mode === 'listen'; });
+setupSeg('modeSeg', 'mode', (v) => { player.setMode(v); paintHands(); });
+paintHands();
 setupSeg('handSeg', 'hands', (v) => player.setHands(v));
 
 const speed = $('speed');
@@ -445,6 +454,7 @@ function frame(now) {
     expected: player.expected(),
     autoActive: player.activeAuto(),
     names: settings.names,
+    listening: player.mode === 'listen',
   });
   if (now - lastUi > 100) { lastUi = now; updateUi(); }
   requestAnimationFrame(frame);

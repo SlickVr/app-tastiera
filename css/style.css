@@ -66,6 +66,8 @@ select { flex: 1; min-width: 0; padding-right: 8px; }
 .seg button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
 .seg button.on { background: #2f5fa8; border-color: var(--accent); color: #fff; position: relative; }
 
+.seg button:disabled { opacity: 0.4; cursor: default; }
+
 .speed { color: var(--muted); }
 .speed input { width: 130px; accent-color: var(--accent); }
 .speed output { width: 44px; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -165,7 +167,8 @@ dialog code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; 
   #rotate { display: flex; }
 }
 
-@media (max-width: 1100px) {
+/* Sotto questa larghezza la barra con tre modalità andrebbe a capo. */
+@media (max-width: 1400px) {
   .speed > span { display: none; }
   .speed input { width: 100px; }
 }

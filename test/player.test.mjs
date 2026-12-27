@@ -105,6 +105,13 @@ const run = (pl, secs) => { for (let t = 0; t < secs; t += 1 / 60) pl.update(1 /
     if (pl.waiting) everWaiting = true;
   }
   assert.equal(everWaiting, false, 'non si ferma mai');
+  // suonare sopra non conta come errore e i tasti prendono il colore della mano
+  pl.seek(LEAD_IN); pl.play(); run(pl, 2.2);
+  assert.equal(pl.noteOn(61), 'free');
+  assert.equal(pl.wrong, 0, 'nessun errore in ascolto');
+  assert.equal(pl.expected().get(64), 'right');
+  assert.equal(pl.expected().get(48), 'left');
+  for (let guard = 0; guard < 2000 && !pl.ended; guard++) run(pl, 0.2);
   assert.equal(pl.ended, true, 'il brano termina da solo');
   assert.ok(log.some(([k, p]) => k === 'on' && p === 64), 'le note vengono suonate');
   // tornando ad una modalità di esercizio le note riappaiono
